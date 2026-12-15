@@ -1,37 +1,35 @@
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 
-runs = 10
-episodes = 500
+from algorithms.q_learning import train as train_q_learning
+from algorithms.sarsa import train as train_sarsa
 
-all_rewards = []
+RUNS = 10
+EPISODES = 500
+WINDOW = 25
 
-for run in range(runs):
+q_runs = []
+sarsa_runs = []
 
-    rewards = np.random.normal(
-        loc=-5,
-        scale=2,
-        size=episodes
-    )
+for seed in range(RUNS):
+    _, q_rewards = train_q_learning(episodes=EPISODES, seed=seed)
+    _, sarsa_rewards = train_sarsa(episodes=EPISODES, seed=seed)
+    q_runs.append(q_rewards)
+    sarsa_runs.append(sarsa_rewards)
 
-    all_rewards.append(rewards)
 
-all_rewards = np.array(all_rewards)
+def moving_average(values, window):
+    return np.convolve(values, np.ones(window) / window, mode="valid")
 
-mean_rewards = np.mean(all_rewards, axis=0)
-std_rewards = np.std(all_rewards, axis=0)
 
-plt.plot(mean_rewards)
+q_mean = np.mean(q_runs, axis=0)
+sarsa_mean = np.mean(sarsa_runs, axis=0)
 
-plt.fill_between(
-    range(episodes),
-    mean_rewards - std_rewards,
-    mean_rewards + std_rewards,
-    alpha=0.3
-)
-
-plt.title("Stability Plot")
-plt.xlabel("Episodes")
-plt.ylabel("Reward")
-
+plt.plot(moving_average(q_mean, WINDOW), label="Q-Learning")
+plt.plot(moving_average(sarsa_mean, WINDOW), label="SARSA")
+plt.xlabel("Episode")
+plt.ylabel("Mean total reward")
+plt.title(f"Learning curves averaged over {RUNS} runs")
+plt.legend()
+plt.tight_layout()
 plt.show()
