@@ -30,21 +30,14 @@ Q(s,a) <- Q(s,a) + alpha * [r + gamma * Q(s',a') - Q(s,a)]
 
 For both algorithms, the future-value term is set to zero when the transition ends an episode.
 
-## Project Structure
+## Project structure
 
 ```text
 .
 ├── algorithms/
-│   ├── q_learning.py
-│   └── sarsa.py
 ├── env/
-│   └── grid_world.py
+├── tests/
 ├── visualization/
-│   ├── compare.py
-│   ├── heatmap.py
-│   ├── policy_visualization.py
-│   ├── stability_plot.py
-│   └── trajectory_animation.py
 ├── requirements.txt
 └── README.md
 ```
@@ -57,13 +50,13 @@ Python 3.10 or newer is recommended.
 python -m venv .venv
 ```
 
-Activate the environment, then install the dependencies:
+Activate the environment, then install dependencies:
 
 ```bash
 # Windows
 .venv\Scripts\activate
 
-# macOS / Linux
+# Linux / macOS
 source .venv/bin/activate
 
 pip install -r requirements.txt
@@ -71,7 +64,7 @@ pip install -r requirements.txt
 
 ## Run
 
-Run commands from the repository root.
+Run commands from the repository root:
 
 ```bash
 python algorithms/q_learning.py
@@ -83,13 +76,23 @@ python visualization/stability_plot.py
 python visualization/trajectory_animation.py
 ```
 
-The training functions use a fixed random seed by default so the results can be reproduced. The stability script repeats training with different seeds and plots the mean learning curves; it does not use generated sample rewards.
+The training functions use a fixed random seed by default. The stability script repeats training with different seeds and plots mean learning curves from those runs.
+
+## Tests
+
+Run the unit tests with:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+GitHub Actions runs the same tests on pushes and pull requests.
 
 ## Notes
 
-This is a small deterministic tabular environment, so results should not be generalized to large or stochastic environments. The comparison depends on the reward design, exploration rate, and other hyperparameters. The visualizations are intended to help inspect the learned values and policy.
+This is a small deterministic tabular environment, so results should not be generalized to large or stochastic environments. The comparison depends on reward design, exploration rate, and other hyperparameters.
 
-## What I Practiced
+## What I practiced
 
 - Implementing tabular reinforcement learning updates
 - Understanding on-policy and off-policy learning
