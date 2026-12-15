@@ -1,147 +1,81 @@
-# 🧠 Reinforcement Learning in GridWorld
+# Q-Learning vs SARSA in GridWorld
 
-### Q-Learning vs SARSA (Comparative Study)
+A small reinforcement learning project built for a course assignment. I created a simple grid environment and used it to compare two tabular control methods: Q-Learning and SARSA.
 
----
+## Environment
 
-## 📌 Project Overview
+- Grid size: 3 rows by 4 columns
+- Start: top-left cell
+- Goal: bottom-right cell
+- Obstacles: cells marked `X`
+- Reward for reaching the goal: +10
+- Reward for hitting an obstacle: -10
+- Reward for each normal move: -1
 
-This project implements a **Reinforcement Learning (RL)** environment using a custom **GridWorld** and compares two fundamental algorithms:
+The agent receives the current grid position and chooses one of four actions: up, down, left, or right.
 
-* Q-Learning (Off-policy)
-* SARSA (On-policy)
+## Algorithms
 
-The agent learns to navigate from a start state to a goal while avoiding obstacles and minimizing penalties.
+**Q-Learning** is off-policy. Its update uses the best estimated value of the next state:
 
----
-
-## 🎯 Objectives
-
-* Build a custom GridWorld environment
-* Implement Q-Learning and SARSA from scratch
-* Compare learning performance and stability
-* Visualize learned policies and value functions
-
----
-
-## 📁 Project Structure
-
+```text
+Q(s,a) <- Q(s,a) + alpha * [r + gamma * max_a' Q(s',a') - Q(s,a)]
 ```
-RL_Project/
-│
-├── env/
-│   └── grid_world.py
-│
+
+**SARSA** is on-policy. It uses the value of the next action actually selected by the current policy:
+
+```text
+Q(s,a) <- Q(s,a) + alpha * [r + gamma * Q(s',a') - Q(s,a)]
+```
+
+For both algorithms, the future-value term is set to zero when the transition ends an episode.
+
+## Project Structure
+
+```text
+.
 ├── algorithms/
 │   ├── q_learning.py
 │   └── sarsa.py
-│
+├── env/
+│   └── grid_world.py
 ├── visualization/
 │   ├── compare.py
 │   ├── heatmap.py
 │   ├── policy_visualization.py
-│   ├── trajectory_animation.py
-│   └── stability_plot.py
-│
-├── figures/   (generated plots)
+│   ├── stability_plot.py
+│   └── trajectory_animation.py
+├── requirements.txt
 └── README.md
 ```
 
----
+## Setup
 
-## 🌍 Environment Description
-
-* Grid Size: **3 × 4 (12 states)**
-* Start State: `S (0,0)`
-* Goal State: `G (2,3)`
-* Obstacles: `X`
-
-### Rewards:
-
-* Goal: **+10**
-* Obstacle: **-10**
-* Step penalty: **-1**
-
----
-
-## 🤖 Algorithms
-
-### Q-Learning (Off-policy)
-
-Updates using the maximum future Q-value:
-
-```
-Q(s,a) ← Q(s,a) + α [r + γ max(Q(s')) - Q(s,a)]
-```
-
-### SARSA (On-policy)
-
-Updates using the actual next action:
-
-```
-Q(s,a) ← Q(s,a) + α [r + γ Q(s',a') - Q(s,a)]
-```
-
----
-
-## ⚙️ Hyperparameters
-
-* Learning rate (α): 0.1
-* Discount factor (γ): 0.9
-* Exploration rate (ε): 0.1
-* Episodes: 500
-
----
-
-## 📊 Visualizations
-
-The project includes multiple analysis tools:
-
-* 📈 Reward comparison (Q vs SARSA)
-* 🔥 Q-value heatmap
-* 🧭 Learned policy visualization
-* 🎬 Trajectory simulation
-* 📉 Stability analysis
-
-All figures are saved in the `figures/` directory.
-
----
-
-## 📷 Sample Outputs
-
-After running visualization scripts, generated outputs include:
-
-* Learning curves
-* Heatmaps of state values
-* Policy arrows grid
-* Agent trajectory animation
-* Stability plots across runs
-
----
-
-## 🚀 How to Run
-
-### 1. Install dependencies
+Python 3.10 or newer is recommended.
 
 ```bash
-pip install numpy matplotlib seaborn
+python -m venv .venv
 ```
 
-### 2. Run Q-Learning
+Activate the environment, then install the dependencies:
+
+```bash
+# Windows
+.venv\Scripts\activate
+
+# macOS / Linux
+source .venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+## Run
+
+Run commands from the repository root.
 
 ```bash
 python algorithms/q_learning.py
-```
-
-### 3. Run SARSA
-
-```bash
 python algorithms/sarsa.py
-```
-
-### 4. Run visualizations
-
-```bash
 python visualization/compare.py
 python visualization/heatmap.py
 python visualization/policy_visualization.py
@@ -149,42 +83,15 @@ python visualization/stability_plot.py
 python visualization/trajectory_animation.py
 ```
 
----
+The training functions use a fixed random seed by default so the results can be reproduced. The stability script repeats training with different seeds and plots the mean learning curves; it does not use generated sample rewards.
 
-## 📌 Key Insights
+## Notes
 
-* Q-Learning converges faster to an optimal policy
-* SARSA produces safer but more conservative behavior
-* Reward shaping strongly impacts learning efficiency
-* Visualization helps interpret policy behavior clearly
+This is a small deterministic tabular environment, so results should not be generalized to large or stochastic environments. The comparison depends on the reward design, exploration rate, and other hyperparameters. The visualizations are intended to help inspect the learned values and policy.
 
----
+## What I Practiced
 
-## 🧠 What I Learned
-
-* Implementing RL algorithms from scratch
-* Difference between on-policy and off-policy learning
-* Importance of exploration vs exploitation
-* How environment design affects convergence
-
----
-
-## 📈 Future Improvements
-
-* Add stochastic transitions
-* Extend to larger grids
-* Apply Deep Q-Network (DQN)
-* Add obstacles dynamics
-* Introduce multi-agent RL
-
----
-
-## 👨‍💻 Author
-
-Team Project - Reinforcement Learning Course
-
----
-
-## 📜 License
-
-For educational purposes only.
+- Implementing tabular reinforcement learning updates
+- Understanding on-policy and off-policy learning
+- Handling terminal states correctly
+- Comparing learning curves across repeated runs
