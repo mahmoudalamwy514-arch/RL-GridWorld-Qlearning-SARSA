@@ -1,65 +1,69 @@
 import numpy as np
-import sys
-import os
-
-sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from env.grid_world import GridWorld
 
-env = GridWorld()
+NUM_STATES = 12
+NUM_ACTIONS = 4
 
-num_states = 12
-num_actions = 4
 
-Q = np.zeros((num_states, num_actions))
+def train(
+    episodes=500,
+    learning_rate=0.1,
+    discount_factor=0.9,
+    epsilon=0.1,
+    seed=42,
+):
+    """Train an SARSA agent and return its Q-table and episode rewards."""
+    rng = np.random.default_rng(seed)
+    env = GridWorld()
+    q_table = np.zeros((NUM_STATES, NUM_ACTIONS), dtype=float)
+    episode_rewards = []
 
-alpha = 0.1
-gamma = 0.9
-epsilon = 0.1
-episodes = 500
+    def state_to_index(state):
+        return state[0] * env.cols + state[1]
 
-def state_to_index(state):
-    return state[0] * 4 + state[1]
+    def choose_action(state_idx):
+        if rng.random() < epsilon:
+            return int(rng.integers(NUM_ACTIONS))
+        return int(np.argmax(q_table[state_idx]))
 
-sarsa_rewards_per_episode = []
+    for _ in range(episodes):
+        state = env.reset()
+        state_idx = state_to_index(state)
+        action = choose_action(state_idx)
+        total_reward = 0
+        done = False
 
-for episode in range(episodes):
+        while not done:
+            next_state, reward, done = env.step(action)
+            next_state_idx = state_to_index(next_state)
+            total_reward += reward
 
-    state = env.reset()
-    state_idx = state_to_index(state)
+            if done:
+                # No next action exists after reaching a terminal state.
+                target = reward
+            else:
+                next_action = choose_action(next_state_idx)
+                target = reward + discount_factor * q_table[
+                    next_state_idx, next_action
+                ]
 
-    if np.random.rand() < epsilon:
-        action = np.random.choice(num_actions)
+            q_table[state_idx, action] += learning_rate * (
+                target - q_table[state_idx, action]
+            )
 
-    else:
-        action = np.argmax(Q[state_idx])
+            if not done:
+                state_idx = next_state_idx
+                action = next_action
 
-    total_reward = 0
-    done = False
+        episode_rewards.append(total_reward)
 
-    while not done:
+    return q_table, episode_rewards
 
-        next_state, reward, done = env.step(action)
 
-        total_reward += reward
+Q, sarsa_rewards_per_episode = train()
 
-        next_state_idx = state_to_index(next_state)
-
-        if np.random.rand() < epsilon:
-            next_action = np.random.choice(num_actions)
-
-        else:
-            next_action = np.argmax(Q[next_state_idx])
-
-        Q[state_idx, action] += alpha * (
-            reward +
-            gamma * Q[next_state_idx, next_action]
-            - Q[state_idx, action]
-        )
-
-        state_idx = next_state_idx
-        action = next_action
-
-    sarsa_rewards_per_episode.append(total_reward)
-
-print(Q)
+if __name__ == "__main__":
+    print("Training completed.")
+    print("Learned Q-table:")
+    print(Q)
